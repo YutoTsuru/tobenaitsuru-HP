@@ -5,9 +5,15 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getIronSession } from 'iron-session';
 import { saveContent as saveContentToFile } from '../lib/utils';
-import { SESSION_OPTIONS } from '../lib/session';
+import { SECRETS_MISSING, SESSION_OPTIONS } from '../lib/session';
 
 export async function login(prevState, formData) {
+    // 本番で認証用の値が未設定のときは、既定値でログインを通さない
+    if (SECRETS_MISSING) {
+        console.error('[設定エラー] 環境変数が未設定のため、ログインを拒否しました。');
+        return { error: 'Server is not configured' };
+    }
+
     const password = formData.get('password');
     const adminPassword = process.env.ADMIN_PASSWORD || 'password';
 
