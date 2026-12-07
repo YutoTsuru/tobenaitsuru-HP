@@ -3,21 +3,14 @@ import fs from 'fs/promises';
 import path from 'path';
 import { cookies } from 'next/headers';
 import { getIronSession } from 'iron-session';
+import { SESSION_OPTIONS } from '../../../../lib/session';
 import { saveContent } from '../../../../lib/utils'; // 既存の保存関数（KV更新+新規バックアップ）
 
 const BACKUP_DIR = path.join(process.cwd(), 'data', 'backups');
 
-const SESSION_OPTIONS = {
-    password: process.env.SESSION_SECRET || 'default-fallback-secret-32-characters-minimum',
-    cookieName: 'admin_session',
-    cookieOptions: {
-        secure: process.env.NODE_ENV === 'production',
-        httpOnly: true,
-        sameSite: 'lax',
-        maxAge: 60 * 30, // 30 mins
-        path: '/admin'
-    }
-};
+// createBackup() が付ける名前だけを受け付ける
+// 例: backup-2026-02-01T14-23-45-039Z.json
+const BACKUP_FILENAME = /^backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.json$/;
 
 export async function POST(request) {
     try {
@@ -35,7 +28,18 @@ export async function POST(request) {
             return NextResponse.json({ error: 'Filename required' }, { status: 400 });
         }
 
-        const filepath = path.join(BACKUP_DIR, filename);
+        // 受け取った名前をそのまま連結すると、上位階層を指せてしまう
+        if (typeof filename !== 'string' || !BACKUP_FILENAME.test(filename)) {
+            return NextResponse.json({ error: 'Invalid filename' }, { status: 400 });
+        }
+
+        const backupDir = path.resolve(BACKUP_DIR);
+        const filepath = path.resolve(backupDir, filename);
+
+        // 形式の確認に加えて、置き場の外を指していないことも確かめる
+        if (!filepath.startsWith(backupDir + path.sep)) {
+            return NextResponse.json({ error: 'Invalid filename' }, { status: 400 });
+        }
 
         // ファイル存在確認
         try {
