@@ -35,3 +35,24 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 誤ってリポジトリ直下に展開された npm パッケージ
+/next/
+/node-releases/
+/normalize-path/
+/object-assign/
+/object-hash/
+/path-parse/
+/picocolors/
+/picomatch/
+/pify/
+/pirates/
+/postcss/
+
+# ローカルのログ
+/build_log.txt
+/error.log
+/stderr.txt
+
+# ローカルで作られるバックアップ（実行時に自動生成される）
+/data/
