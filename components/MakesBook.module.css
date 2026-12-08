@@ -261,6 +261,16 @@
     padding-right: 2.8rem;
 }
 
+/* 挿絵のページ。綴じ側だけ余白を残し、絵の取り分を増やす */
+.pageInnerPlate {
+    padding: 1.2rem 1.2rem 1.7rem;
+}
+
+.pageLeft .pageInnerPlate,
+.sheetBack .pageInnerPlate {
+    padding-right: 1.8rem;
+}
+
 .pageRight .pageInner,
 .sheetFront .pageInner {
     padding-left: 2.8rem;
@@ -284,31 +294,34 @@
 /* --- 左ページ：写真 --- */
 .photoFrame {
     position: relative;
-    /* 上下の余白を等分して写真を中央に置く（台紙に貼った見え方） */
-    margin-top: auto;
+    /* 台紙に貼らず、紙に刷られた挿絵として置く。
+       残りの高さをすべて絵に使うため flex で伸ばす */
+    flex: 1 1 auto;
+    min-height: 0;
     width: 100%;
-    aspect-ratio: 4 / 3;
-    max-height: 74%;
-    padding: 11px;
-    background: #fffdf8;
-    border: 1px solid rgba(74, 59, 50, 0.12);
-    box-shadow: 0 6px 14px rgba(74, 59, 50, 0.18);
-    transform: rotate(-1.2deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* アプリのスクショは横長なので、切らずに収めて余白は台紙の色に */
 .photo {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center;
-    background: #f2ece0;
+    /* 元の縦横比のまま、枠いっぱいまで大きくする。
+       余白を敷かないので、紙の地がそのまま周りに出る */
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
     display: block;
+    /* 版の輪郭を示す細い罫だけ残す */
+    border: 1px solid rgba(74, 59, 50, 0.22);
+    box-shadow: 0 1px 2px rgba(74, 59, 50, 0.08);
 }
 
 .noPhoto {
     width: 100%;
     height: 100%;
+    border: 1px solid rgba(74, 59, 50, 0.22);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -328,26 +341,10 @@
 }
 
 /* マスキングテープ */
-.tape {
-    position: absolute;
-    top: -10px;
-    left: -8px;
-    width: 58px;
-    height: 20px;
-    background: rgba(255, 177, 66, 0.35);
-    border: 1px solid rgba(255, 177, 66, 0.25);
-    transform: rotate(-32deg);
-}
-
-.tapeRight {
-    left: auto;
-    right: -8px;
-    transform: rotate(32deg);
-}
-
 .caption {
-    margin-top: 0.9rem;
-    margin-bottom: auto;
+    /* 図版のキャプション。絵の真下に置く */
+    flex: 0 0 auto;
+    margin-top: 0.8rem;
     text-align: center;
     font-family: var(--font-serif);
     font-style: italic;
@@ -684,14 +681,23 @@
     }
 
     .mobilePhoto {
-        display: block;
+        display: flex;
+        justify-content: center;
         width: 100%;
-        aspect-ratio: 16 / 10;
         margin-bottom: 1.1rem;
-        padding: 6px;
-        background: #fffdf8;
-        border: 1px solid rgba(74, 59, 50, 0.12);
-        box-shadow: 0 4px 10px rgba(74, 59, 50, 0.16);
+    }
+
+    .mobilePhoto .photo {
+        max-height: 46vh;
+    }
+
+    .pageInnerPlate {
+        padding: 0.9rem 0.9rem 1.6rem;
+    }
+
+    .pageLeft .pageInnerPlate,
+    .sheetBack .pageInnerPlate {
+        padding-right: 1.2rem;
     }
 
     .curl {
