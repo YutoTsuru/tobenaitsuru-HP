@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getIronSession } from 'iron-session';
-import { SESSION_OPTIONS } from './lib/session';
+import { SECRETS_MISSING, SESSION_OPTIONS } from './lib/session';
 
 export async function middleware(request) {
     const { pathname } = request.nextUrl;
@@ -8,6 +8,12 @@ export async function middleware(request) {
     // ログインページは除外
     if (pathname === '/admin/login') {
         return NextResponse.next();
+    }
+
+    // 必要な環境変数が欠けている間は、管理画面へ入れない
+    if (SECRETS_MISSING) {
+        const url = new URL('/admin/login?configError=true', request.url);
+        return NextResponse.redirect(url);
     }
 
     // セッション確認

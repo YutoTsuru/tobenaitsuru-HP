@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { put } from '@vercel/blob';
 import { cookies } from 'next/headers';
 import { getIronSession } from 'iron-session';
-import { SESSION_OPTIONS } from '../../../lib/session';
+import { SECRETS_MISSING, SESSION_OPTIONS } from '../../../lib/session';
 
 // 用途は作品のサムネイルなので、画像以外は受け取らない
 const ALLOWED_TYPES = new Map([
@@ -22,6 +22,10 @@ function safeBaseName(name) {
 
 export async function POST(request) {
     try {
+        if (SECRETS_MISSING) {
+            return NextResponse.json({ error: 'Server is not configured' }, { status: 503 });
+        }
+
         // 認証チェック
         const cookieStore = await cookies();
         const session = await getIronSession(cookieStore, SESSION_OPTIONS);

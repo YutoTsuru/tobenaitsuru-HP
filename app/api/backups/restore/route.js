@@ -3,7 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { cookies } from 'next/headers';
 import { getIronSession } from 'iron-session';
-import { SESSION_OPTIONS } from '../../../../lib/session';
+import { SECRETS_MISSING, SESSION_OPTIONS } from '../../../../lib/session';
 import { saveContent } from '../../../../lib/utils'; // 既存の保存関数（KV更新+新規バックアップ）
 
 const BACKUP_DIR = path.join(process.cwd(), 'data', 'backups');
@@ -14,6 +14,10 @@ const BACKUP_FILENAME = /^backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.jso
 
 export async function POST(request) {
     try {
+        if (SECRETS_MISSING) {
+            return NextResponse.json({ error: 'Server is not configured' }, { status: 503 });
+        }
+
         // 認証チェック
         const cookieStore = await cookies();
         const session = await getIronSession(cookieStore, SESSION_OPTIONS);

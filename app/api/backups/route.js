@@ -3,12 +3,16 @@ import fs from 'fs/promises';
 import path from 'path';
 import { cookies } from 'next/headers';
 import { getIronSession } from 'iron-session';
-import { SESSION_OPTIONS } from '../../../lib/session';
+import { SECRETS_MISSING, SESSION_OPTIONS } from '../../../lib/session';
 
 const BACKUP_DIR = path.join(process.cwd(), 'data', 'backups');
 
 export async function GET() {
     try {
+        if (SECRETS_MISSING) {
+            return NextResponse.json({ error: 'Server is not configured' }, { status: 503 });
+        }
+
         // 認証チェック
         const cookieStore = await cookies();
         const session = await getIronSession(cookieStore, SESSION_OPTIONS);
