@@ -314,6 +314,11 @@ export default function MakesBook({ items }) {
             if (event.pointerType === 'mouse' && event.button !== 0) return; // 左ボタンのみ
             if (event.target.closest('button')) return;
 
+            // 捕捉するとブラウザは click を捕捉した要素へ送るため、
+            // リンクの上から始めたときはこの時点では捕捉しない。
+            // めくり始めた時点で handlePointerMove が捕捉する。
+            const onLink = Boolean(event.target.closest('a'));
+
             const geo = geometry();
             const relative = (event.clientX - geo.rect.left) / geo.rect.width;
             const dir = relative < (geo.single ? 0.3 : 0.5) ? 'prev' : 'next';
@@ -323,7 +328,10 @@ export default function MakesBook({ items }) {
                 dir,
                 geo,
                 // リンクの上から始めた場合、動かさずに離したらリンクを優先する
-                onLink: Boolean(event.target.closest('a')),
+                onLink,
+                // ポインタを捕捉したか。捕捉すると click が本の要素へ
+                // 付け替えられ、リンクが開かなくなる
+                captured: false,
                 moved: false,
                 to: nextIndex(dir),
                 pointerId: event.pointerId,
@@ -334,7 +342,10 @@ export default function MakesBook({ items }) {
                 progress: dir === 'next' ? 0 : 1,
                 engaged: false,
             };
-            event.currentTarget.setPointerCapture(event.pointerId);
+            if (!onLink) {
+                event.currentTarget.setPointerCapture(event.pointerId);
+                dragRef.current.captured = true;
+            }
         },
         [total, flip, geometry, nextIndex, noteActivity]
     );
@@ -351,6 +362,16 @@ export default function MakesBook({ items }) {
                 // 進むなら左へ、戻るなら右へ動かしたときだけ紙を持ち上げる
                 if ((drag.dir === 'next' && dx > 0) || (drag.dir === 'prev' && dx < 0)) return;
                 drag.engaged = true;
+                // リンクから始めた場合はここで初めて捕捉する。
+                // 以降は本の外へ出てもポインタを追える
+                if (!drag.captured) {
+                    try {
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        drag.captured = true;
+                    } catch {
+                        /* 捕捉できない環境では、そのまま続ける */
+                    }
+                }
                 setDragging(true);
                 playRustle(0.5); // 紙を持ち上げる音
                 setFlip({ dir: drag.dir, from: index, to: drag.to, mode: 'drag' });
@@ -378,10 +399,12 @@ export default function MakesBook({ items }) {
             if (!drag || event.pointerId !== drag.pointerId) return;
             dragRef.current = null;
             noteActivity();
-            try {
-                event.currentTarget.releasePointerCapture(drag.pointerId);
-            } catch {
-                /* すでに解放済み */
+            if (drag.captured) {
+                try {
+                    event.currentTarget.releasePointerCapture(drag.pointerId);
+                } catch {
+                    /* すでに解放済み */
+                }
             }
 
             suppressClickRef.current = drag.moved;
@@ -491,7 +514,13 @@ export default function MakesBook({ items }) {
                     // タッチでは指を離すと pointerleave が来るので、止まったままにならない
                     if (event.pointerType === 'mouse') setHovering(true);
                 }}
-                onPointerLeave={() => setHovering(false)}
+                onPointerLeave={(event) => {
+                    setHovering(false);
+                    // 捕捉していないまま本の外へ出たら、pointerup を
+                    // 受け取れないので、ここで畳んでおく
+                    const drag = dragRef.current;
+                    if (drag && !drag.captured) finishDrag(event, true);
+                }}
             >
                 <div className={styles.spread} ref={spreadRef}>
                     {total > 1 && (
