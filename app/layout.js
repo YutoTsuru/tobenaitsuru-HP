@@ -4,31 +4,45 @@ import Navigation from '../components/Navigation';
 import Footer from '../components/Footer';
 
 import BackgroundGears from '../components/BackgroundGears';
-import Intro from '../components/Intro';
+import BookOpening from '../components/BookOpening';
+import PageTurn from '../components/PageTurn';
 
 export const metadata = {
   title: 'Tobenaitsuru Portfolio',
   description: 'Thinking, Designing, Making - Portfolio of Tobenaitsuru',
 };
 
+/*
+ * 同じセッションで二度目以降かどうかを、描画が始まる前に <html> へ印として付ける。
+ * これを React の状態でやると、サーバー側では判断できないぶん一瞬だけ
+ * 本が組み上がる様子が見えてしまう。印さえ先にあれば CSS だけで切り替わる。
+ */
+const BOOK_OPENED_FLAG = `try{
+  if (sessionStorage.getItem('tnt-book-opened')) document.documentElement.dataset.bookOpened = '1';
+  sessionStorage.setItem('tnt-book-opened', '1');
+} catch (e) {}`;
+
 export default function RootLayout({ children }) {
   return (
     <html lang="ja">
       <body>
-        <Intro />
+        <script dangerouslySetInnerHTML={{ __html: BOOK_OPENED_FLAG }} />
+        <BookOpening />
+        <PageTurn />
         <BackgroundGears />
+        {/* 本の柱（ランニングヘッド）。綴じの上にいつも出ている一行 */}
         <header className="site-header">
           <div className="container header-container">
             <div className="logo">
-              <a href="/" style={{ display: 'flex', alignItems: 'center' }}>
+              <a href="/" className="logo-link">
                 <Image
                   src="/assets/logo.png"
                   alt="Tobenaitsuru Logo"
-                  width={50}
-                  height={50}
-                  style={{ marginRight: '10px' }}
+                  width={44}
+                  height={44}
+                  className="logo-mark"
                 />
-                Tobenaitsuru
+                <span className="logo-name">Tobenaitsuru</span>
               </a>
             </div>
             <Navigation />

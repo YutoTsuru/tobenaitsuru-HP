@@ -1,0 +1,86 @@
+/* ===== ページ間の移動：紙がめくれて次の章に入る ===== */
+/*
+ * 覆いは遷移を止めない。クリックはそのまま Next.js に渡していて、
+ * これは上に被せるだけ。だから下限・上限の時間は JS 側が持っている。
+ */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    overflow: hidden;
+    /* 二重に遷移させないよう、めくっている間はクリックを受け止める */
+    pointer-events: auto;
+    perspective: 1600px;
+    perspective-origin: 0% 50%;
+    /* 紙の裏。めくれた隙間から前のページが覗かないように薄く敷く */
+    background: linear-gradient(180deg, rgba(253, 248, 238, 0.86), rgba(247, 237, 220, 0.86));
+    animation: page-turn-in 0.12s ease both;
+}
+
+@keyframes page-turn-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.leaving {
+    animation: page-turn-out 0.18s ease forwards;
+}
+
+@keyframes page-turn-out {
+    to {
+        opacity: 0;
+    }
+}
+
+/* ===== めくれる紙 ===== */
+.sheet {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    will-change: transform;
+    background: linear-gradient(95deg, #f3e9d6 0%, #fdf8ee 22%, #faf2e2 100%);
+    /* めくれる側に落ちる影。紙に厚みを感じさせる */
+    box-shadow: 14px 0 26px -10px rgba(74, 59, 50, 0.34);
+    animation: page-turn-flip 0.56s cubic-bezier(0.42, 0, 0.3, 1) infinite both;
+}
+
+/*
+ * 三枚を少しずつずらして流す。遷移が長引いたときはそのまま繰り返し、
+ * 「めくり続けている」状態になる。
+ */
+.sheet1 {
+    animation-delay: 0s;
+}
+
+.sheet2 {
+    animation-delay: 0.14s;
+}
+
+.sheet3 {
+    animation-delay: 0.28s;
+}
+
+@keyframes page-turn-flip {
+    from {
+        transform: rotateY(0deg);
+    }
+
+    to {
+        transform: rotateY(-172deg);
+    }
+}
+
+/* 動きを減らす設定のときは、そもそも覆いを出さない（JS 側で止めている） */
+@media (prefers-reduced-motion: reduce) {
+    .overlay {
+        display: none;
+    }
+}

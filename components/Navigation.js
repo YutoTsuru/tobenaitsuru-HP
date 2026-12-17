@@ -3,16 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import Gear from './Gear';
+import { CHAPTERS, COVER } from '../lib/chapters';
 import styles from './Navigation.module.css';
 
-const NAV_ITEMS = [
-    { href: '/', label: 'Top' },
-    { href: '/about', label: 'About' },
-    { href: '/skills', label: 'Skills' },
-    { href: '/makes', label: 'Makes' },
-    { href: '/contact', label: 'Contact' },
-];
+// 柱に並べるのは「表紙」と各章。並び順も章番号も lib/chapters.js が持っている
+const NAV_ITEMS = [COVER, ...CHAPTERS];
 
 function isCurrentPath(pathname, href) {
     if (href === '/') {
@@ -21,6 +16,10 @@ function isCurrentPath(pathname, href) {
     return pathname.startsWith(href);
 }
 
+/**
+ * 柱（ランニングヘッド）の章立て。
+ * いま読んでいる章には、しおりの紐が垂れる。
+ */
 export default function Navigation() {
     const pathname = usePathname();
     const [isQuickOpen, setIsQuickOpen] = useState(false);
@@ -30,14 +29,22 @@ export default function Navigation() {
     }, [pathname]);
 
     return (
-        <nav className={styles.nav} aria-label="Primary navigation">
+        <nav className={styles.nav} aria-label="章立て">
             <ul className={styles.navList}>
                 {NAV_ITEMS.map((item) => {
-                    const activeClass = isCurrentPath(pathname, item.href) ? styles.navLinkActive : '';
+                    const current = isCurrentPath(pathname, item.href);
+                    const activeClass = current ? styles.navLinkActive : '';
                     return (
                         <li key={item.href}>
-                            <Link href={item.href} className={`${styles.navLink} ${activeClass}`.trim()}>
-                                {item.label}
+                            <Link
+                                href={item.href}
+                                className={`${styles.navLink} ${activeClass}`.trim()}
+                                aria-current={current ? 'page' : undefined}
+                            >
+                                {item.num && <span className={styles.navNum} aria-hidden="true">{item.num}</span>}
+                                <span className={styles.navLabel}>{item.label}</span>
+                                {/* いま開いている章に垂れるしおり */}
+                                {current && <span className={styles.ribbon} aria-hidden="true" />}
                             </Link>
                         </li>
                     );
@@ -50,7 +57,7 @@ export default function Navigation() {
                 onClick={() => setIsQuickOpen((prev) => !prev)}
                 aria-expanded={isQuickOpen}
                 aria-controls="quick-access-panel"
-                aria-label={isQuickOpen ? 'Close menu' : 'Open menu'}
+                aria-label={isQuickOpen ? '目次を閉じる' : '目次を開く'}
             >
                 <span className={styles.quickToggleIcon} aria-hidden="true">
                     <span className={`${styles.quickLine} ${styles.quickLine1}`} />
@@ -63,24 +70,21 @@ export default function Navigation() {
                 id="quick-access-panel"
                 className={`${styles.quickPanel} ${isQuickOpen ? styles.quickPanelOpen : ''}`.trim()}
             >
-                {NAV_ITEMS.map((item, index) => {
-                    const activeClass = isCurrentPath(pathname, item.href) ? styles.quickLinkActive : '';
+                <p className={styles.quickTitle}>Contents</p>
+                {NAV_ITEMS.map((item) => {
+                    const current = isCurrentPath(pathname, item.href);
+                    const activeClass = current ? styles.quickLinkActive : '';
                     return (
                         <Link
                             key={`quick-${item.href}`}
                             href={item.href}
                             className={`${styles.quickLink} ${activeClass}`.trim()}
+                            aria-current={current ? 'page' : undefined}
                             onClick={() => setIsQuickOpen(false)}
                         >
-                            <span className={styles.quickGear} aria-hidden="true">
-                                <Gear
-                                    size={18}
-                                    color="var(--c-gear-silver)"
-                                    duration={8 + index * 1.5}
-                                    reverse={index % 2 === 1}
-                                />
-                            </span>
-                            {item.label}
+                            <span className={styles.quickNum} aria-hidden="true">{item.num || '—'}</span>
+                            <span className={styles.quickLabel}>{item.label}</span>
+                            {current && <span className={styles.quickRibbon} aria-hidden="true" />}
                         </Link>
                     );
                 })}

@@ -1,6 +1,9 @@
 .adminContainer {
     display: flex;
     min-height: 100vh;
+    /* 本文はサイト全体で明朝だが、管理画面は作業用の画面なのでゴシックのまま */
+    font-family: var(--font-main);
+    line-height: 1.6;
     background-color: #f4f4f9;
     color: #333;
 }
