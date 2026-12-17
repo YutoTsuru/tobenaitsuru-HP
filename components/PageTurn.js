@@ -109,6 +109,7 @@ export default function PageTurn() {
             role="presentation"
             aria-hidden="true"
         >
+            <span className={styles.spine} />
             <span className={`${styles.sheet} ${styles.sheet1}`} />
             <span className={`${styles.sheet} ${styles.sheet2}`} />
             <span className={`${styles.sheet} ${styles.sheet3}`} />

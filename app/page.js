@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { getContent } from '../lib/utils';
 import { CHAPTERS } from '../lib/chapters';
-import Gear from '../components/Gear';
 import MakesBook from '../components/MakesBook';
 import styles from './page.module.css';
 
@@ -16,17 +15,6 @@ export default async function Home() {
 
     return (
         <div className={styles.hero}>
-            {/* Background Gears */}
-            <div className={styles.bgGear1}>
-                <Gear size={600} duration={60} />
-            </div>
-            <div className={styles.bgGear2}>
-                <Gear size={400} duration={40} reverse />
-            </div>
-            <div className={styles.bgGear3}>
-                <Gear size={200} duration={30} />
-            </div>
-
             <div className={styles.container}>
                 {/* 扉。表紙をめくって最初に出る一枚 */}
                 <header className={styles.titlePage}>

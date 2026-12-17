@@ -1,5 +1,5 @@
 import { getContent } from '../../lib/utils';
-import Gear from '../../components/Gear';
+import ChapterPage from '../../components/ChapterPage';
 import styles from './page.module.css';
 
 // ページキャッシュを無効化（常に最新データを取得）
@@ -10,20 +10,16 @@ export default async function Skills() {
     const { title, items } = content?.skills || { items: [] };
 
     return (
-        <div className={styles.container}>
-            <h1 className={styles.title}>{title}</h1>
-
-            <div className={styles.grid}>
+        <ChapterPage href="/skills" title={title}>
+            <ul className={styles.list}>
                 {items.map((item, index) => (
-                    <div key={index} className={styles.card} style={{ animationDelay: `${index * 0.1}s` }}>
-                        <div className={styles.gearIcon}>
-                            <Gear size={80} color="var(--c-accent-1)" />
-                        </div>
-                        <h3 className={styles.cardName}>{item.name}</h3>
-                        <p className={styles.cardLevel}>{item.level}</p>
-                    </div>
+                    <li key={index} className={styles.entry} style={{ animationDelay: `${index * 0.08}s` }}>
+                        <h3 className={styles.name}>{item.name}</h3>
+                        <span className={styles.leader} aria-hidden="true" />
+                        <p className={styles.level}>{item.level}</p>
+                    </li>
                 ))}
-            </div>
-        </div>
+            </ul>
+        </ChapterPage>
     );
 }

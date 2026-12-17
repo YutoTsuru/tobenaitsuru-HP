@@ -11,3 +11,13 @@
     height: 100%;
     transform-origin: center;
 }
+
+/*
+ * 動きを減らす設定のときは回さない。回転は Gear.js が style 属性で指定しているので、
+ * 打ち消すには !important が要る。
+ */
+@media (prefers-reduced-motion: reduce) {
+    .gearSvg {
+        animation: none !important;
+    }
+}

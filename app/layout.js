@@ -24,7 +24,13 @@ const BOOK_OPENED_FLAG = `try{
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ja">
+    /*
+     * 先読みスクリプトが <html> に印を付けるので、サーバーが返した属性と
+     * ハイドレーション時の属性が必ず食い違う。これは意図した差なので黙らせる。
+     * suppressHydrationWarning はこの要素自身の属性にしか効かず、
+     * 中身の食い違いは今までどおり警告される。
+     */
+    <html lang="ja" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: BOOK_OPENED_FLAG }} />
         <BookOpening />

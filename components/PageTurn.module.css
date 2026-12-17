@@ -2,6 +2,10 @@
 /*
  * 覆いは遷移を止めない。クリックはそのまま Next.js に渡していて、
  * これは上に被せるだけ。だから下限・上限の時間は JS 側が持っている。
+ *
+ * 綴じ目を画面の中央に置き、右半分だけがめくれる。
+ * 画面いっぱいの紙を左端から倒すと、倒れきるまでただの白い面にしか見えず、
+ * 「めくっている」ことが一コマも伝わらなかった。
  */
 
 .overlay {
@@ -11,11 +15,11 @@
     overflow: hidden;
     /* 二重に遷移させないよう、めくっている間はクリックを受け止める */
     pointer-events: auto;
-    perspective: 1600px;
-    perspective-origin: 0% 50%;
-    /* 紙の裏。めくれた隙間から前のページが覗かないように薄く敷く */
-    background: linear-gradient(180deg, rgba(253, 248, 238, 0.86), rgba(247, 237, 220, 0.86));
-    animation: page-turn-in 0.12s ease both;
+    perspective: 1800px;
+    perspective-origin: 50% 50%;
+    /* 下に敷く紙。めくれた隙間から前のページが覗かないように */
+    background: linear-gradient(180deg, #fdf8ee, #f7eddc);
+    animation: page-turn-in 0.1s ease both;
 }
 
 @keyframes page-turn-in {
@@ -38,18 +42,35 @@
     }
 }
 
+/* 綴じ目。ここを軸に紙が倒れる */
+.spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 46px;
+    margin-left: -23px;
+    background: linear-gradient(90deg,
+            rgba(74, 59, 50, 0) 0%,
+            rgba(74, 59, 50, 0.16) 44%,
+            rgba(74, 59, 50, 0.26) 50%,
+            rgba(74, 59, 50, 0.16) 56%,
+            rgba(74, 59, 50, 0) 100%);
+}
+
 /* ===== めくれる紙 ===== */
 .sheet {
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 50%;
     transform-origin: left center;
-    transform-style: preserve-3d;
-    backface-visibility: hidden;
     will-change: transform;
-    background: linear-gradient(95deg, #f3e9d6 0%, #fdf8ee 22%, #faf2e2 100%);
-    /* めくれる側に落ちる影。紙に厚みを感じさせる */
-    box-shadow: 14px 0 26px -10px rgba(74, 59, 50, 0.34);
-    animation: page-turn-flip 0.56s cubic-bezier(0.42, 0, 0.3, 1) infinite both;
+    /* 綴じ側がわずかに沈み、小口側が明るい */
+    background: linear-gradient(90deg, #ead9bd 0%, #fdf8ee 7%, #fffdf7 62%, #f7eddc 100%);
+    box-shadow: 10px 0 24px -8px rgba(74, 59, 50, 0.3);
+    animation: page-turn-flip 0.62s cubic-bezier(0.4, 0.02, 0.35, 1) infinite both;
 }
 
 /*
@@ -61,11 +82,11 @@
 }
 
 .sheet2 {
-    animation-delay: 0.14s;
+    animation-delay: 0.16s;
 }
 
 .sheet3 {
-    animation-delay: 0.28s;
+    animation-delay: 0.32s;
 }
 
 @keyframes page-turn-flip {
@@ -74,7 +95,7 @@
     }
 
     to {
-        transform: rotateY(-172deg);
+        transform: rotateY(-180deg);
     }
 }
 

@@ -1,46 +1,82 @@
-.container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 4rem 2rem;
-    text-align: center;
-}
-
-.title {
-    font-size: 2.5rem;
-    margin-bottom: 3rem;
-}
-
+/* トップの目次と同じ組み：項目名 …… 値 */
 .list {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    max-width: 500px;
-    margin: 0 auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-rule-strong);
 }
 
 .item {
-    background: rgba(255, 255, 255, 0.03);
-    padding: 1.5rem;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    transition: background 0.3s ease;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding: 0.95rem 0.6rem;
+    border-bottom: 1px solid var(--c-rule);
+    transition: background 0.25s ease;
 }
 
-.item:hover {
-    background: rgba(255, 255, 255, 0.08);
+.item:last-child {
+    border-bottom: 1px solid var(--c-rule-strong);
+}
+
+.item:hover,
+.item:focus-within {
+    background: rgba(180, 131, 58, 0.08);
 }
 
 .label {
-    font-size: 0.9rem;
-    color: var(--c-text-secondary);
-    margin-bottom: 0.5rem;
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    color: var(--c-text-primary);
+}
+
+.leader {
+    flex: 1 1 auto;
+    min-width: 1.5rem;
+    align-self: center;
+    height: 0;
+    border-bottom: 1px dotted rgba(139, 100, 64, 0.45);
+    transform: translateY(2px);
 }
 
 .link {
-    font-size: 1.2rem;
-    color: var(--c-accent-1);
-    font-weight: 500;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    color: var(--c-text-secondary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    text-align: right;
+    transition: color 0.25s ease;
+}
+
+.link:hover,
+.link:focus-visible {
+    color: var(--c-gold);
+}
+
+/* 狭い画面では点線をやめ、値を次の行へ送る */
+@media (max-width: 560px) {
+    .item {
+        flex-wrap: wrap;
+        gap: 0.2rem 0.7rem;
+        padding: 0.85rem 0.4rem;
+    }
+
+    .leader {
+        display: none;
+    }
+
+    .link {
+        flex: 1 1 100%;
+        text-align: left;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .item,
+    .link {
+        transition: none;
+    }
 }

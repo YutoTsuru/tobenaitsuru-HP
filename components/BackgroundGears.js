@@ -1,36 +1,25 @@
-'use client';
-
 import Gear from './Gear';
 import styles from './BackgroundGears.module.css';
 
-// Solarpunk / Warm Cyberpunk Gears
+/*
+ * 地の歯車。紙の向こうで機械が回っている気配だけを出す。
+ *
+ * 以前は大小 6 つを重ねていたが、画面に出ている間ずっと合成し直されるので、
+ * スクロールのなめらかさを削っていた。いまは 3 つに絞り、
+ * 周期も長くして、目に留まらない速さにしてある。
+ * 位置は CSS 側に持たせる（インラインの style だと媒体ごとの調整ができない）。
+ */
 export default function BackgroundGears() {
     return (
-        <div className={styles.container}>
-            {/* Top Right Cluster */}
-            <div className={styles.clusterTopRight}>
-                <Gear size={300} color="var(--c-gear-gold)" style={{ opacity: 0.15 }} duration={60} />
+        <div className={styles.container} aria-hidden="true">
+            <div className={styles.topRight}>
+                <Gear size={420} color="var(--c-gear-copper)" duration={150} reverse />
             </div>
-
-            {/* Bottom Left Cluster */}
-            <div className={styles.clusterBottomLeft}>
-                <div style={{ position: 'absolute', bottom: -50, left: -50 }}>
-                    <Gear size={400} color="var(--c-gear-copper)" style={{ opacity: 0.1 }} duration={80} />
-                </div>
-                <div style={{ position: 'absolute', bottom: 180, left: 180 }}>
-                    <Gear size={150} color="var(--c-gear-gold)" style={{ opacity: 0.2 }} duration={40} reverse={true} />
-                </div>
-                <div style={{ position: 'absolute', bottom: 100, left: 250 }}>
-                    <Gear size={100} color="var(--c-gear-silver)" style={{ opacity: 0.3 }} duration={30} />
-                </div>
+            <div className={styles.rightMiddle}>
+                <Gear size={180} color="var(--c-gear-gold)" duration={90} />
             </div>
-
-            {/* Top Right Fixed Position overrides */}
-            <div style={{ position: 'fixed', top: -100, right: -100, opacity: 0.1, zIndex: -1 }}>
-                <Gear size={500} color="var(--c-gear-copper)" duration={120} reverse={true} />
-            </div>
-            <div style={{ position: 'fixed', top: 200, right: 50, opacity: 0.15, zIndex: -1 }}>
-                <Gear size={200} color="var(--c-gear-gold)" duration={50} />
+            <div className={styles.bottomLeft}>
+                <Gear size={320} color="var(--c-gear-gold)" duration={120} />
             </div>
         </div>
     );
