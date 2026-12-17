@@ -117,19 +117,17 @@ function prefersReducedMotion() {
 // SSR では useLayoutEffect が警告を出すので切り替える
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-/** 左ページ（写真を貼った台紙） */
+/** 左ページ（挿絵） */
 function LeftPage({ item, index, total }) {
     if (!item) return <div className={styles.pageInner} />;
     return (
-        <div className={styles.pageInner}>
+        <div className={`${styles.pageInner} ${styles.pageInnerPlate}`}>
             <div className={styles.photoFrame}>
                 {item.thumbnail ? (
                     <img src={item.thumbnail} alt={item.title} className={styles.photo} draggable={false} />
                 ) : (
                     <div className={styles.noPhoto}>No Image</div>
                 )}
-                <span className={styles.tape} aria-hidden="true" />
-                <span className={`${styles.tape} ${styles.tapeRight}`} aria-hidden="true" />
             </div>
             <p className={styles.caption}>
                 No. {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
