@@ -166,7 +166,7 @@ function RightPage({ item, index }) {
                         aria-label={`${item.title} を新しいタブで開く`}
                     >
                         {item.title}
-                        <span className={styles.openMark}>↗</span>
+                        <span className={styles.openMark} aria-hidden="true" />
                     </Link>
                 ) : (
                     item.title

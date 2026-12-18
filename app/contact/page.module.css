@@ -21,7 +21,7 @@
 
 .item:hover,
 .item:focus-within {
-    background: rgba(180, 131, 58, 0.08);
+    background: rgba(191, 140, 39, 0.08);
 }
 
 .label {
@@ -37,7 +37,7 @@
     min-width: 1.5rem;
     align-self: center;
     height: 0;
-    border-bottom: 1px dotted rgba(139, 100, 64, 0.45);
+    border-bottom: 1px dotted rgba(34, 56, 79, 0.45);
     transform: translateY(2px);
 }
 

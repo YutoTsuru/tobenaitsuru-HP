@@ -70,7 +70,7 @@ export default async function MakesPage() {
                                     className={styles.link}
                                 >
                                     {getHostname(item.externalUrl)}
-                                    <span className={styles.linkMark} aria-hidden="true">↗</span>
+                                    <span className={styles.linkMark} aria-hidden="true" />
                                 </a>
                             )}
                         </li>

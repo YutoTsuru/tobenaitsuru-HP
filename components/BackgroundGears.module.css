@@ -7,28 +7,29 @@
 }
 
 /*
- * 紙に透けて見える程度まで薄くする。濃いと本文の邪魔になるし、
- * 重ね合わせの計算も重くなる。
+ * 紙に透けて見える程度に抑える。濃いと本文の邪魔になる。
+ * ただし鉄色は暖色の紙の上でほとんど沈むので、茶や金だった頃より少し濃くしないと
+ * 歯車の形が見えない。
  */
 .topRight {
     position: absolute;
     top: -90px;
     right: -90px;
-    opacity: 0.085;
+    opacity: 0.18;
 }
 
 .rightMiddle {
     position: absolute;
     top: 26vh;
     right: 3vw;
-    opacity: 0.1;
+    opacity: 0.2;
 }
 
 .bottomLeft {
     position: absolute;
     bottom: -70px;
     left: -70px;
-    opacity: 0.075;
+    opacity: 0.15;
 }
 
 /* 画面が狭いときは、右側の小さい一つを引っ込めて本文の幅を確保する */
@@ -39,6 +40,6 @@
 
     .topRight,
     .bottomLeft {
-        opacity: 0.06;
+        opacity: 0.12;
     }
 }

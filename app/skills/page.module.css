@@ -50,7 +50,7 @@
     min-width: 1.5rem;
     align-self: center;
     height: 0;
-    border-bottom: 1px dotted rgba(139, 100, 64, 0.4);
+    border-bottom: 1px dotted rgba(34, 56, 79, 0.4);
     transform: translateY(2px);
 }
 

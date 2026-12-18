@@ -84,10 +84,10 @@
     width: min(220px, 48%);
     height: 1px;
     background: linear-gradient(90deg,
-            rgba(180, 131, 58, 0),
-            rgba(180, 131, 58, 0.7) 20%,
-            rgba(180, 131, 58, 0.7) 80%,
-            rgba(180, 131, 58, 0));
+            rgba(191, 140, 39, 0),
+            rgba(191, 140, 39, 0.7) 20%,
+            rgba(191, 140, 39, 0.7) 80%,
+            rgba(191, 140, 39, 0));
 }
 
 .chapterDesc {
