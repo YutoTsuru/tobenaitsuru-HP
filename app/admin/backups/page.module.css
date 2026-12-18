@@ -135,6 +135,12 @@
     border: 1px solid rgba(255, 0, 85, 0.3);
 }
 
+.warning {
+    background: rgba(255, 193, 7, 0.1);
+    color: #856404;
+    border: 1px solid #ffc107;
+}
+
 .loading {
     text-align: center;
     padding: 4rem;

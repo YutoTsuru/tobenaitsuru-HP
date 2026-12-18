@@ -40,7 +40,7 @@ export default function WorksEditor({ initialContent }) {
         setStatus('Saving...');
         const result = await savePageContent('works', data);
         if (result.success) {
-            setStatus('Saved successfully!');
+            setStatus(result.warning ? '保存しました（バックアップの作成に失敗しました）' : 'Saved successfully!');
         } else {
             setStatus('Error saving: ' + result.error);
         }

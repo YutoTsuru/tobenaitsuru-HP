@@ -35,8 +35,12 @@ export default function EditContactClient({ initialData }) {
         if (result?.error) {
             setStatus(`Error: ${result.error}`);
         } else {
-            setStatus('Saved successfully!');
-            setTimeout(() => setStatus(''), 3000);
+            if (result?.warning) {
+                setStatus('保存しました（バックアップの作成に失敗しました）');
+            } else {
+                setStatus('Saved successfully!');
+                setTimeout(() => setStatus(''), 3000);
+            }
         }
     };
 

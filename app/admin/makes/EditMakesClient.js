@@ -47,9 +47,13 @@ export default function EditMakesClient({ initialData }) {
 
             if (result.success) {
                 setIsDirty(false);
-                setMessage({ type: 'success', text: '保存しました。公開ページに反映されています。' });
                 router.refresh();
-                setTimeout(() => setMessage(null), 3000);
+                if (result.warning) {
+                    setMessage({ type: 'warning', text: '保存しました（バックアップの作成に失敗しました）' });
+                } else {
+                    setMessage({ type: 'success', text: '保存しました。公開ページに反映されています。' });
+                    setTimeout(() => setMessage(null), 3000);
+                }
             } else {
                 setMessage({ type: 'error', text: result.error || 'Failed to save' });
             }

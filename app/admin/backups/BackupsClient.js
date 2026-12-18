@@ -21,9 +21,12 @@ export default function BackupsClient() {
             if (res.ok) {
                 const data = await res.json();
                 setBackups(data.backups);
+            } else {
+                setMessage({ type: 'error', text: 'バックアップ一覧を取得できませんでした' });
             }
         } catch (error) {
             console.error('Failed to fetch backups:', error);
+            setMessage({ type: 'error', text: 'バックアップ一覧を取得できませんでした' });
         } finally {
             setLoading(false);
         }
@@ -47,7 +50,10 @@ export default function BackupsClient() {
             const data = await res.json();
 
             if (res.ok) {
-                setMessage({ type: 'success', text: 'Restored successfully!' });
+                const text = data.warning
+                    ? `Restored successfully!（${data.warning}）`
+                    : 'Restored successfully!';
+                setMessage({ type: data.warning ? 'warning' : 'success', text });
                 fetchBackups(); // Refresh list (new backup created during restore)
             } else {
                 setMessage({ type: 'error', text: data.error || 'Restore failed' });
@@ -97,7 +103,7 @@ export default function BackupsClient() {
                         <thead>
                             <tr>
                                 <th>Date & Time</th>
-                                <th>Filename</th>
+                                <th>ID</th>
                                 <th>Size</th>
                                 <th>Action</th>
                             </tr>

@@ -29,8 +29,12 @@ export default function EditAboutClient({ initialData }) {
         try {
             const result = await savePageContent('about', formData);
             if (result.success) {
-                setStatus('Saved successfully! ✓');
-                setTimeout(() => setStatus(''), 3000);
+                if (result.warning) {
+                    setStatus('保存しました（バックアップの作成に失敗しました）');
+                } else {
+                    setStatus('Saved successfully! ✓');
+                    setTimeout(() => setStatus(''), 3000);
+                }
             } else {
                 setStatus('Error: ' + (result.error || 'Failed to save'));
             }

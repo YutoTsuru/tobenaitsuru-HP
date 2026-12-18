@@ -1,16 +1,9 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs/promises';
-import path from 'path';
 import { cookies } from 'next/headers';
 import { getIronSession } from 'iron-session';
 import { SECRETS_MISSING, SESSION_OPTIONS } from '../../../../lib/session';
-import { saveContent } from '../../../../lib/utils'; // 既存の保存関数（KV更新+新規バックアップ）
-
-const BACKUP_DIR = path.join(process.cwd(), 'data', 'backups');
-
-// createBackup() が付ける名前だけを受け付ける
-// 例: backup-2026-02-01T14-23-45-039Z.json
-const BACKUP_FILENAME = /^backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.json$/;
+import { getContent, saveContent } from '../../../../lib/utils';
+import { BACKUP_ID, createBackup, getBackupContent } from '../../../../lib/backups';
 
 export async function POST(request) {
     try {
@@ -32,36 +25,43 @@ export async function POST(request) {
             return NextResponse.json({ error: 'Filename required' }, { status: 400 });
         }
 
-        // 受け取った名前をそのまま連結すると、上位階層を指せてしまう
-        if (typeof filename !== 'string' || !BACKUP_FILENAME.test(filename)) {
+        // createBackup() が付ける id の形だけを受け付ける
+        if (typeof filename !== 'string' || !BACKUP_ID.test(filename)) {
             return NextResponse.json({ error: 'Invalid filename' }, { status: 400 });
         }
 
-        const backupDir = path.resolve(BACKUP_DIR);
-        const filepath = path.resolve(backupDir, filename);
-
-        // 形式の確認に加えて、置き場の外を指していないことも確かめる
-        if (!filepath.startsWith(backupDir + path.sep)) {
-            return NextResponse.json({ error: 'Invalid filename' }, { status: 400 });
-        }
-
-        // ファイル存在確認
-        try {
-            await fs.access(filepath);
-        } catch {
+        const content = await getBackupContent(filename);
+        if (content === null) {
             return NextResponse.json({ error: 'Backup not found' }, { status: 404 });
         }
 
-        // バックアップファイルを読み込み
-        const fileContent = await fs.readFile(filepath, 'utf8');
-        const content = JSON.parse(fileContent);
+        // 中身が壊れたバックアップで全コンテンツを潰さないよう、形だけ確かめる
+        if (typeof content !== 'object' || Array.isArray(content)) {
+            return NextResponse.json({ error: 'Backup is corrupted' }, { status: 500 });
+        }
+
+        // これから上書きされる今の内容を、先に退避しておく。
+        // バックアップは「保存した後の姿」を残す作りなので、退避しないと
+        // 直前の編集がバックアップに失敗していた場合に、戻る先が無くなる。
+        const current = await getContent();
+        const guard = await createBackup(current);
+        if (!guard.ok) {
+            console.error('Pre-restore backup failed:', guard.error);
+            return NextResponse.json(
+                { error: '復元前の退避に失敗したため、復元を中止しました' },
+                { status: 500 },
+            );
+        }
 
         // コンテンツを復元（KVへ保存 + 新しいバックアップ作成）
-        // saveContent関数を再利用することで、復元操作自体も新しいバックアップとして記録される
-        const success = await saveContent(content);
+        const result = await saveContent(content);
 
-        if (!success) {
+        if (!result.ok) {
             return NextResponse.json({ error: 'Failed to restore content' }, { status: 500 });
+        }
+
+        if (!result.backupOk) {
+            return NextResponse.json({ success: true, warning: 'バックアップの作成に失敗しました' });
         }
 
         return NextResponse.json({ success: true, message: 'Restored successfully' });
