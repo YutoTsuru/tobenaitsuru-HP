@@ -74,8 +74,12 @@ export default function EditWorksClient({ initialData }) {
         if (result?.error) {
             setStatusMsg(`Error: ${result.error}`);
         } else {
-            setStatusMsg('Saved successfully!');
-            setTimeout(() => setStatusMsg(''), 3000);
+            if (result?.warning) {
+                setStatusMsg('保存しました（バックアップの作成に失敗しました）');
+            } else {
+                setStatusMsg('Saved successfully!');
+                setTimeout(() => setStatusMsg(''), 3000);
+            }
         }
     };
 

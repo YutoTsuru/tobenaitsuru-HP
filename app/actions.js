@@ -61,13 +61,17 @@ export async function savePageContent(section, data) {
         [section]: data
     };
 
-    const success = await saveContentToFile(newContent);
-    if (!success) return { error: 'Failed to save' };
+    const result = await saveContentToFile(newContent);
+    if (!result.ok) return { error: result.error || 'Failed to save' };
 
     // キャッシュを無効化して最新データを表示させる
     revalidatePath(`/${section}`); // ex: /makes, /skills
     revalidatePath('/'); // Home page might display summary
     revalidatePath('/admin'); // Admin pages
+
+    if (!result.backupOk) {
+        return { success: true, warning: 'バックアップの作成に失敗しました' };
+    }
 
     return { success: true };
 }
