@@ -1,0 +1,107 @@
+/* ===== ページ間の移動：紙がめくれて次の章に入る ===== */
+/*
+ * 覆いは遷移を止めない。クリックはそのまま Next.js に渡していて、
+ * これは上に被せるだけ。だから下限・上限の時間は JS 側が持っている。
+ *
+ * 綴じ目を画面の中央に置き、右半分だけがめくれる。
+ * 画面いっぱいの紙を左端から倒すと、倒れきるまでただの白い面にしか見えず、
+ * 「めくっている」ことが一コマも伝わらなかった。
+ */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    overflow: hidden;
+    /* 二重に遷移させないよう、めくっている間はクリックを受け止める */
+    pointer-events: auto;
+    perspective: 1800px;
+    perspective-origin: 50% 50%;
+    /* 下に敷く紙。めくれた隙間から前のページが覗かないように */
+    background: linear-gradient(180deg, #fdf8ee, #f7eddc);
+    animation: page-turn-in 0.1s ease both;
+}
+
+@keyframes page-turn-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.leaving {
+    animation: page-turn-out 0.18s ease forwards;
+}
+
+@keyframes page-turn-out {
+    to {
+        opacity: 0;
+    }
+}
+
+/* 綴じ目。ここを軸に紙が倒れる */
+.spine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 46px;
+    margin-left: -23px;
+    background: linear-gradient(90deg,
+            rgba(74, 59, 50, 0) 0%,
+            rgba(74, 59, 50, 0.16) 44%,
+            rgba(74, 59, 50, 0.26) 50%,
+            rgba(74, 59, 50, 0.16) 56%,
+            rgba(74, 59, 50, 0) 100%);
+}
+
+/* ===== めくれる紙 ===== */
+.sheet {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 50%;
+    transform-origin: left center;
+    will-change: transform;
+    /* 綴じ側がわずかに沈み、小口側が明るい */
+    background: linear-gradient(90deg, #ead9bd 0%, #fdf8ee 7%, #fffdf7 62%, #f7eddc 100%);
+    box-shadow: 10px 0 24px -8px rgba(74, 59, 50, 0.3);
+    animation: page-turn-flip 0.62s cubic-bezier(0.4, 0.02, 0.35, 1) infinite both;
+}
+
+/*
+ * 三枚を少しずつずらして流す。遷移が長引いたときはそのまま繰り返し、
+ * 「めくり続けている」状態になる。
+ */
+.sheet1 {
+    animation-delay: 0s;
+}
+
+.sheet2 {
+    animation-delay: 0.16s;
+}
+
+.sheet3 {
+    animation-delay: 0.32s;
+}
+
+@keyframes page-turn-flip {
+    from {
+        transform: rotateY(0deg);
+    }
+
+    to {
+        transform: rotateY(-180deg);
+    }
+}
+
+/* 動きを減らす設定のときは、そもそも覆いを出さない（JS 側で止めている） */
+@media (prefers-reduced-motion: reduce) {
+    .overlay {
+        display: none;
+    }
+}

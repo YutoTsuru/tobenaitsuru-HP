@@ -335,7 +335,12 @@
     display: inline-block;
     margin-left: 0.35em;
     font-size: 0.72em;
-    color: var(--c-accent-1);
+    /*
+     * ↗ を明朝系で出すと字形が無く、斜線のような別の字に化ける。
+     * この一字だけ欧文ゴシックに逃がす。
+     */
+    font-family: var(--font-main);
+    color: var(--c-gold);
     opacity: 0.55;
     transition: opacity 0.3s ease, transform 0.3s ease;
 }
@@ -381,7 +386,7 @@
 
 .titleLink:hover,
 .titleLink:focus-visible {
-    color: var(--c-accent-1);
+    color: var(--c-gold);
 }
 
 .titleLink:hover .openMark,

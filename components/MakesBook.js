@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import TechBadgeList from './TechBadgeList';
 import { isMuted, playRustle, setMuted } from './paperSound';
@@ -124,7 +125,17 @@ function LeftPage({ item, index, total }) {
         <div className={`${styles.pageInner} ${styles.pageInnerPlate}`}>
             <div className={styles.photoFrame}>
                 {item.thumbnail ? (
-                    <img src={item.thumbnail} alt={item.title} className={styles.photo} draggable={false} />
+                    // width/height は読み込み前の比率の目安。実寸は CSS（width/height:auto + max-*）が決めるので、
+                    // 枠に収まる挙動は <img> のときと同じ。sizes は枠の幅以上にして、絵が小さく配信されないようにする
+                    <Image
+                        src={item.thumbnail}
+                        alt={item.title}
+                        width={1200}
+                        height={800}
+                        sizes="(max-width: 760px) 100vw, min(50vw, 460px)"
+                        className={styles.photo}
+                        draggable={false}
+                    />
                 ) : (
                     <div className={styles.noPhoto}>No Image</div>
                 )}
@@ -165,7 +176,15 @@ function RightPage({ item, index }) {
 
             {item.thumbnail && (
                 <div className={styles.mobilePhoto}>
-                    <img src={item.thumbnail} alt="" className={styles.photo} draggable={false} />
+                    <Image
+                        src={item.thumbnail}
+                        alt=""
+                        width={1200}
+                        height={800}
+                        sizes="100vw"
+                        className={styles.photo}
+                        draggable={false}
+                    />
                 </div>
             )}
 

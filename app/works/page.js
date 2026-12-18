@@ -1,5 +1,6 @@
 import { getContent } from '../../lib/utils';
 import Gear from '../../components/Gear';
+import ChapterPage from '../../components/ChapterPage';
 import styles from './page.module.css';
 
 // ページキャッシュを無効化（常に最新データを取得）
@@ -10,21 +11,21 @@ export default async function Works() {
     const { title, status, items } = content?.works || { items: [] };
 
     return (
-        <div className={styles.container}>
-            <h1 className={styles.title}>{title}</h1>
-
+        <ChapterPage href="/works" title={title}>
             {items.length === 0 ? (
-                <div className={styles.statusBox}>
-                    <div className={styles.gearWrapper}>
-                        <Gear size={120} duration={10} color="var(--c-accent-3)" />
+                <div className={styles.blank}>
+                    <div className={styles.gearWrapper} aria-hidden="true">
+                        {/* 桃色だと紙面でここだけ浮く。回りもゆっくりにして、白紙の透かしに留める */}
+                        <Gear size={96} duration={48} color="var(--c-gear-color)" />
                     </div>
                     <p className={styles.statusText}>{status || "Coming Soon"}</p>
+                    <p className={styles.note}>この章はまだ書かれていない</p>
                 </div>
             ) : (
                 <div>
                     {/* Future implementation for items */}
                 </div>
             )}
-        </div>
+        </ChapterPage>
     );
 }

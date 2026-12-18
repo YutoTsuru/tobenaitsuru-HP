@@ -1,22 +1,44 @@
 .container {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
     overflow: hidden;
     z-index: -1;
     pointer-events: none;
 }
 
-.clusterTopRight {
+/*
+ * 紙に透けて見える程度まで薄くする。濃いと本文の邪魔になるし、
+ * 重ね合わせの計算も重くなる。
+ */
+.topRight {
     position: absolute;
-    top: -50px;
-    right: -50px;
+    top: -90px;
+    right: -90px;
+    opacity: 0.085;
 }
 
-.clusterBottomLeft {
+.rightMiddle {
     position: absolute;
-    bottom: 0px;
-    left: 0px;
+    top: 26vh;
+    right: 3vw;
+    opacity: 0.1;
+}
+
+.bottomLeft {
+    position: absolute;
+    bottom: -70px;
+    left: -70px;
+    opacity: 0.075;
+}
+
+/* 画面が狭いときは、右側の小さい一つを引っ込めて本文の幅を確保する */
+@media (max-width: 768px) {
+    .rightMiddle {
+        display: none;
+    }
+
+    .topRight,
+    .bottomLeft {
+        opacity: 0.06;
+    }
 }

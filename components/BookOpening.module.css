@@ -1,0 +1,272 @@
+/* ===== 起動演出：本棚から一冊を抜き出し、表紙を見せてから開く ===== */
+/*
+ * 合計 1.42 秒。動かすのは transform と opacity だけにしてある。
+ * 画像は鶴のマーク一枚だけで、棚も本も背表紙もグラデーションで描く。
+ */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: auto;
+    /* 本棚のある部屋。中央だけ明るく、周りは落とす */
+    background-color: var(--c-bg);
+    background-image:
+        radial-gradient(130% 100% at 50% 44%, rgba(255, 244, 228, 0.9), rgba(255, 255, 255, 0) 62%),
+        radial-gradient(120% 90% at 50% 50%, rgba(255, 165, 2, 0.08), rgba(255, 255, 255, 0) 72%);
+    animation: book-opening-out 0.34s ease 1.08s forwards;
+}
+
+@keyframes book-opening-out {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* 奥行き。ここだけに perspective を置き、子は transform-style で引き継ぐ */
+.stage {
+    position: relative;
+    width: min(760px, 94vw);
+    height: min(460px, 64vh);
+    display: grid;
+    place-items: center;
+    perspective: 1200px;
+    perspective-origin: 50% 46%;
+}
+
+/* ===== 本棚 ===== */
+.shelf {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: clamp(190px, 33vh, 258px);
+    transform: translate(-50%, -50%);
+    transform-style: preserve-3d;
+    animation: book-opening-shelf 0.42s ease 0.34s forwards;
+}
+
+@keyframes book-opening-shelf {
+    to {
+        opacity: 0;
+    }
+}
+
+/* 棚板 */
+.shelfBoard {
+    position: absolute;
+    left: -16px;
+    right: -16px;
+    bottom: -9px;
+    height: 7px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #8a6a49 0%, #6b4f36 60%, #533c28 100%);
+    box-shadow: 0 6px 14px rgba(74, 59, 50, 0.26);
+}
+
+/*
+ * 背表紙。高さ・幅・色を index から少しずつずらして、並びを単調にしない。
+ * 乱数は使わない（サーバーとクライアントで食い違うため）。
+ */
+.spine {
+    flex: 0 0 auto;
+    width: var(--spine-width);
+    height: var(--spine-height);
+    border-radius: 2px 2px 1px 1px;
+    background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.1) 32%, rgba(0, 0, 0, 0.16)),
+        linear-gradient(180deg,
+            var(--spine-color),
+            color-mix(in srgb, var(--spine-color) 74%, #000));
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+/* 抜き出す一冊のいた場所。影だけを残して空ける */
+.spineGap {
+    background: linear-gradient(180deg, rgba(74, 59, 50, 0.26), rgba(74, 59, 50, 0.12));
+    box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.22), inset -2px 0 4px rgba(0, 0, 0, 0.22);
+}
+
+/* ===== 抜き出される一冊 ===== */
+.book {
+    position: relative;
+    width: clamp(210px, 31vw, 300px);
+    aspect-ratio: 0.7;
+    transform-style: preserve-3d;
+    /* 棚の中で、ほぼ横から見えている状態から始まる */
+    animation: book-opening-pull 1.05s cubic-bezier(0.33, 0.1, 0.2, 1) both;
+}
+
+@keyframes book-opening-pull {
+    0% {
+        opacity: 0;
+        transform: translateX(-6px) rotateY(74deg) scale(0.42);
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    34% {
+        /* まず手前へ抜ける。向きはまだ変えない */
+        transform: translateX(-6px) translateZ(120px) rotateY(74deg) scale(0.42);
+    }
+
+    100% {
+        /* 正面を向きながら、読める大きさまで立ち上がる */
+        transform: translateX(0) translateZ(0) rotateY(0deg) scale(1);
+    }
+}
+
+/* 開いたときに覗く中身（紙の束） */
+.leaves {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px 7px 7px 3px;
+    background: linear-gradient(100deg, #e9dcc6 0%, #fdf8ee 14%, #f7eddc 100%);
+    box-shadow:
+        inset 10px 0 14px -8px rgba(74, 59, 50, 0.4),
+        0 18px 30px rgba(74, 59, 50, 0.26);
+}
+
+/* ===== 表紙 ===== */
+.cover {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: 3px 8px 8px 3px;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    /* 革。開いている本（Makes）と同じ色味に揃える */
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 26%),
+        linear-gradient(100deg, #4f3722 0%, #5c4029 7%, #6f4e34 42%, #5c4029 100%);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 177, 66, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 22px 36px rgba(74, 59, 50, 0.34);
+    animation: book-opening-cover 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.94s both;
+}
+
+@keyframes book-opening-cover {
+    from {
+        transform: rotateY(0deg);
+    }
+
+    to {
+        transform: rotateY(-116deg);
+    }
+}
+
+/* 背の部分の帯 */
+.coverSpine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 14px;
+    border-radius: 3px 0 0 3px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.08) 70%, rgba(0, 0, 0, 0.18));
+}
+
+/* 金の二重罫 */
+.coverFrame {
+    position: absolute;
+    inset: 16px 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.62em;
+    padding: 1em 0.6em;
+    border: 1px solid rgba(255, 177, 66, 0.5);
+    box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0), inset 0 0 0 4px rgba(255, 177, 66, 0.22);
+}
+
+.crane {
+    display: block;
+    width: clamp(54px, 9vw, 76px);
+    line-height: 0;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+
+.craneImage {
+    width: 100%;
+    height: auto;
+}
+
+.coverName {
+    font-family: var(--font-serif);
+    font-size: clamp(0.7rem, 1.9vw, 0.95rem);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.26em;
+    /* 字間の分だけ右へずれるので、その分を戻して中央に揃える */
+    text-indent: 0.26em;
+    white-space: nowrap;
+    color: #f2d9a4;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+.coverRule {
+    width: 46%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 177, 66, 0), rgba(255, 177, 66, 0.6), rgba(255, 177, 66, 0));
+}
+
+.coverSub {
+    font-family: var(--font-serif);
+    font-size: clamp(0.5rem, 1.25vw, 0.64rem);
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    text-transform: uppercase;
+    color: rgba(242, 217, 164, 0.7);
+}
+
+/* ===== スキップ ===== */
+/*
+ * book-opening-out とは別の名前にする。同じ animation-name のまま秒数だけ
+ * 差し替えても、ブラウザは走っているアニメーションを仕組み直すだけで
+ * 頭から再生しない。
+ */
+.skipping {
+    animation: book-opening-cut 0.24s ease forwards;
+}
+
+@keyframes book-opening-cut {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* ===== 同じセッションで二度目以降は、短い溶暗だけ ===== */
+/*
+ * 印は layout の先読みスクリプトが描画前に付ける。
+ * 本の組み立てを一瞬も見せないよう、棚と本はそのまま消す。
+ */
+:global(html[data-book-opened='1']) .overlay {
+    animation: book-opening-out 0.3s ease forwards;
+}
+
+:global(html[data-book-opened='1']) .stage {
+    display: none;
+}
+
+/* ===== 動きを減らす設定のときは、軽く溶暗するだけ ===== */
+@media (prefers-reduced-motion: reduce) {
+    .overlay {
+        animation: book-opening-out 0.3s ease forwards;
+    }
+
+    .stage {
+        display: none;
+    }
+}

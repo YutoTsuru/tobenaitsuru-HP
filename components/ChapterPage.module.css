@@ -1,0 +1,132 @@
+/* ===== 章のページ：一枚の紙として組む ===== */
+.sheet {
+    position: relative;
+    width: min(860px, 100%);
+    margin: 0 auto 4rem;
+    padding: clamp(2.2rem, 5vw, 4rem) clamp(1.4rem, 5vw, 4rem) clamp(2.6rem, 6vw, 4.4rem);
+    background: var(--c-paper);
+    border: 1px solid var(--c-rule);
+    border-radius: 2px 4px 4px 2px;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.8) inset,
+        0 14px 30px rgba(74, 59, 50, 0.1);
+    animation: sheet-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* 綴じ側。紙が綴じに向かって沈む陰 */
+.sheet::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 22px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(74, 59, 50, 0.13), rgba(74, 59, 50, 0));
+    border-left: 1px solid var(--c-rule-strong);
+}
+
+@keyframes sheet-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== 章の扉 ===== */
+.chapterHead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: clamp(2.2rem, 5vw, 3.2rem);
+    text-align: center;
+}
+
+.chapterNum {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+    font-family: var(--font-serif);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    color: var(--c-text-secondary);
+}
+
+.chapterNumWord {
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+}
+
+.chapterNumRoman {
+    font-size: 1.25em;
+    letter-spacing: 0.12em;
+    color: var(--c-gold);
+}
+
+.chapterTitle {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    /* 字間の分だけ右へ広がるので、その分を戻して中央に揃える */
+    text-indent: 0.1em;
+    line-height: 1.3;
+    color: var(--c-text-primary);
+}
+
+.chapterRule {
+    width: min(220px, 48%);
+    height: 1px;
+    background: linear-gradient(90deg,
+            rgba(180, 131, 58, 0),
+            rgba(180, 131, 58, 0.7) 20%,
+            rgba(180, 131, 58, 0.7) 80%,
+            rgba(180, 131, 58, 0));
+}
+
+.chapterDesc {
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    color: var(--c-text-secondary);
+}
+
+/* ===== 本文 ===== */
+/*
+ * 一行が長いと目が戻る先を見失う。欧文で 36em、和文で 36 文字ぶんを上限にする。
+ */
+.body {
+    max-width: 36em;
+    margin: 0 auto;
+}
+
+/* 図版を並べる章。幅は文字数ではなく図の大きさで決まる */
+.bodyWide {
+    max-width: none;
+}
+
+@media (max-width: 560px) {
+    .sheet {
+        margin-bottom: 2.5rem;
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+    }
+
+    .sheet::before {
+        width: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet {
+        animation: none;
+    }
+}

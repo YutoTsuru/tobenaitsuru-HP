@@ -1,6 +1,6 @@
 import { getContent } from '../../lib/utils';
-import Gear from '../../components/Gear';
-import Link from 'next/link';
+import Image from 'next/image';
+import ChapterPage from '../../components/ChapterPage';
 import TechBadgeList from '../../components/TechBadgeList';
 import styles from './page.module.css';
 
@@ -21,6 +21,11 @@ function getHostname(url) {
     }
 }
 
+/** 図版の通し番号。01, 02 … と二桁で揃える */
+function plateNumber(index) {
+    return String(index + 1).padStart(2, '0');
+}
+
 export default async function MakesPage() {
     const content = await getContent();
     const makes = content.makes || { title: 'Makes', items: [] };
@@ -28,51 +33,52 @@ export default async function MakesPage() {
     const publishedItems = (makes.items || []).filter((item) => item.isPublished !== false);
 
     return (
-        <div className={styles.container}>
-            <div className={styles.hero}>
-                <div className={styles.gearWrapper}>
-                    <Gear size={300} duration={40} color="var(--c-gear-dark)" />
-                </div>
-                <h1 className={styles.title}>{makes.title}</h1>
-                <p className={styles.subtitle}>My creations & experiments</p>
-            </div>
+        <ChapterPage href="/makes" title={makes.title} wide>
+            {publishedItems.length > 0 ? (
+                <ul className={styles.plates}>
+                    {publishedItems.map((item, index) => (
+                        <li key={item.id} className={styles.plate}>
+                            <figure className={styles.figure}>
+                                <div className={styles.frame}>
+                                    {item.thumbnail ? (
+                                        <Image
+                                            src={item.thumbnail}
+                                            alt={item.title}
+                                            fill
+                                            sizes="(max-width: 768px) 100vw, 420px"
+                                            className={styles.thumbnail}
+                                        />
+                                    ) : (
+                                        <div className={styles.noImage}>No Image</div>
+                                    )}
+                                </div>
+                                <figcaption className={styles.caption}>
+                                    <span className={styles.plateNo}>No. {plateNumber(index)}</span>
+                                    <h2 className={styles.plateTitle}>{item.title}</h2>
+                                </figcaption>
+                            </figure>
 
-            <div className={styles.grid}>
-                {publishedItems.length > 0 ? (
-                    publishedItems.map((item) => (
-                        <div key={item.id} className={styles.card}>
-                            <div className={styles.thumbnailWrapper}>
-                                {item.thumbnail ? (
-                                    <img src={item.thumbnail} alt={item.title} className={styles.thumbnail} />
-                                ) : (
-                                    <div className={styles.noImage}>No Image</div>
-                                )}
-                                {item.externalUrl && (
-                                    <a href={item.externalUrl} target="_blank" rel="noopener noreferrer" className={styles.visitButton}>
-                                        Visit ↗
-                                    </a>
-                                )}
-                            </div>
-                            <div className={styles.cardContent}>
-                                <h2 className={styles.cardTitle}>{item.title}</h2>
-                                <p className={styles.cardDescription}>{item.description}</p>
+                            <p className={styles.description}>{item.description}</p>
 
-                                <TechBadgeList techStack={item.techStack} />
+                            <TechBadgeList techStack={item.techStack} />
 
-                                {item.externalUrl && (
-                                    <a href={item.externalUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
-                                        {getHostname(item.externalUrl)}
-                                    </a>
-                                )}
-                            </div>
-                        </div>
-                    ))
-                ) : (
-                    <div className={styles.empty}>
-                        <p>No makes yet. Coming soon!</p>
-                    </div>
-                )}
-            </div>
-        </div>
+                            {item.externalUrl && (
+                                <a
+                                    href={item.externalUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={styles.link}
+                                >
+                                    {getHostname(item.externalUrl)}
+                                    <span className={styles.linkMark} aria-hidden="true">↗</span>
+                                </a>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className={styles.empty}>まだ何も綴じられていない。</p>
+            )}
+        </ChapterPage>
     );
 }
