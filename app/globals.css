@@ -207,15 +207,10 @@ h3 {
     color: var(--c-gold);
 }
 
-/*
- * マークは紺地ごと一枚の板になっている。紙の上に置くと四角が浮くので、
- * 角を丸めて細い罫で囲い、貼り込んだ銘板として見せる。
- */
+/* マークは背景を抜いてあるので、紙の上に直に刷ったように置く */
 .logo-mark {
     width: 40px;
     height: auto;
-    border-radius: 5px;
-    box-shadow: 0 0 0 1px rgba(13, 35, 64, 0.22), 0 1px 3px rgba(13, 35, 64, 0.18);
 }
 
 .logo-name {
