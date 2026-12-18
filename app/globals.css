@@ -1,25 +1,34 @@
 :root {
-    /* ===== 紙と刷り色 ===== */
-    /* サイト全体を一冊の本として扱う。地は紙、文字はインク、差し色は箔。 */
-    --c-bg: #fcf1e5;
-    /* 本文の紙 */
+    /*
+     * ===== 紙と刷り色 =====
+     *
+     * サイト全体を一冊の本として扱う。地は紙、文字はインク、差し色は箔。
+     * 色はマーク（金の鶴・赤い翼・鉄色の歯車が紺地に乗っている）から取っている。
+     * 紙だけは暖かいまま残し、そこに紺のインクを刷る組み合わせにした。
+     */
+    /* 紙 */
+    --c-bg: #fbf1e3;
     --c-paper: #fdf8ee;
     /* 綴じや柱に使う、少し焼けた紙 */
-    --c-paper-aged: #f7eddc;
-    /* 革の表紙 */
-    --c-leather: #5c4029;
+    --c-paper-aged: #f7ead6;
+    /* 表紙の布。マークの地と同じ紺 */
+    --c-navy: #0d2340;
+    --c-navy-light: #1b3a5c;
 
-    /* 文字（インク） */
-    --c-text-primary: #4a3b32;
-    --c-text-secondary: #8c7b70;
+    /* 文字（インク）。紺に寄せてマークと揃える */
+    --c-text-primary: #22384f;
+    --c-text-secondary: #74818d;
 
     /* 罫線。紙に引いた細い線はこれで統一する */
-    --c-rule: rgba(74, 59, 50, 0.18);
-    --c-rule-strong: rgba(74, 59, 50, 0.34);
-    /* 箔押しの金。紙の上で読める濃さに落としてある */
-    --c-gold: #b4833a;
+    --c-rule: rgba(34, 56, 79, 0.17);
+    --c-rule-strong: rgba(34, 56, 79, 0.33);
+    /* 箔押しの金。マークの金を、紙の上で読める濃さに落としてある */
+    --c-gold: #bf8c27;
+    --c-gold-bright: #fcbf34;
+    /* 朱。しおりなど、ごく狭い面にだけ使う */
+    --c-seal: #c5382c;
 
-    /* 差し色（既存の配色を引き継ぐ） */
+    /* 差し色（管理画面が引き継いでいる既存の配色） */
     --c-accent-1: #ff6b1a;
     /* Neon Orange */
     --c-accent-2: #45b0ba;
@@ -27,10 +36,10 @@
     --c-accent-3: #ff0055;
     /* Neon Pink/Red */
 
-    /* 歯車 */
-    --c-gear-color: #d1ccc0;
-    --c-gear-gold: #ffb142;
-    --c-gear-copper: #e17055;
+    /* 歯車。マークの歯車と同じ鉄色 */
+    --c-gear-color: #a3b7c3;
+    --c-gear-gold: #e0ab3c;
+    --c-gear-copper: #8ca3b1;
     --c-gear-silver: #b2bec3;
 
     /* 書体。本文は明朝・セリフ、見出しも同じ系統で揃える */
@@ -56,10 +65,10 @@ body {
      */
     background-image:
         radial-gradient(130% 90% at 50% 0%, rgba(255, 252, 245, 0.85), rgba(255, 255, 255, 0) 58%),
-        radial-gradient(100% 70% at 50% 100%, rgba(226, 203, 173, 0.22), rgba(255, 255, 255, 0) 60%),
+        radial-gradient(100% 70% at 50% 100%, rgba(206, 190, 170, 0.24), rgba(255, 255, 255, 0) 60%),
         repeating-linear-gradient(0deg,
-            rgba(141, 118, 94, 0.035) 0px,
-            rgba(141, 118, 94, 0.035) 1px,
+            rgba(110, 112, 118, 0.035) 0px,
+            rgba(110, 112, 118, 0.035) 1px,
             rgba(255, 255, 255, 0) 1px,
             rgba(255, 255, 255, 0) 4px);
     background-attachment: fixed;
@@ -198,9 +207,15 @@ h3 {
     color: var(--c-gold);
 }
 
+/*
+ * マークは紺地ごと一枚の板になっている。紙の上に置くと四角が浮くので、
+ * 角を丸めて細い罫で囲い、貼り込んだ銘板として見せる。
+ */
 .logo-mark {
     width: 40px;
     height: auto;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px rgba(13, 35, 64, 0.22), 0 1px 3px rgba(13, 35, 64, 0.18);
 }
 
 .logo-name {

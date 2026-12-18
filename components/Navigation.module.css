@@ -69,7 +69,7 @@
     width: 7px;
     height: 26px;
     margin-left: -3.5px;
-    background: linear-gradient(180deg, #c8984a 0%, #a8742f 62%, #8e5f24 100%);
+    background: linear-gradient(180deg, #d4493a 0%, #c5382c 62%, #9e2a21 100%);
     box-shadow: 0 1px 3px rgba(74, 59, 50, 0.3);
     /* 下端を燕尾に切る */
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
@@ -259,7 +259,7 @@
         width: 1.5rem;
         height: 9px;
         margin-top: -4.5px;
-        background: linear-gradient(90deg, #a8742f 0%, #c8984a 100%);
+        background: linear-gradient(90deg, #9e2a21 0%, #c5382c 100%);
         clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 26% 50%);
         box-shadow: 0 1px 3px rgba(74, 59, 50, 0.3);
     }

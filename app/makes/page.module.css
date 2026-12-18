@@ -101,11 +101,18 @@
     transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-/* ↗ は明朝系に字形が無く別の字に化けるので、この一字だけ欧文ゴシックで出す */
+/*
+ * 外部へ出る印。↗ の文字は、明朝でもゴシックでもこの大きさだと
+ * ただの細い斜線にしか見えなかったので、罫を二本引いて自分で描く。
+ */
 .linkMark {
-    margin-left: 0.3em;
-    font-family: var(--font-main);
-    font-size: 0.85em;
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-left: 0.55em;
+    border-top: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+    transform: rotate(45deg) translateY(0.1em);
 }
 
 .link:hover {
