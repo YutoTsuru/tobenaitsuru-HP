@@ -211,17 +211,67 @@ h3 {
 .logo-link {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 0.7rem;
 }
 
 .logo-link:hover {
     color: var(--c-gold);
 }
 
-/* マークは背景を抜いてあるので、紙の上に直に刷ったように置く */
+/*
+ * マークは背景を抜いてあるので、紙の上に直に刷ったように置く。
+ * ごく薄い影だけ落として、刷られた箔がわずかに浮いて見えるようにする。
+ * 基点は脚元（歯車の中心あたり）。ここを軸にすると、傾いても鶴が
+ * 地面から浮き上がらず、立ったまま首を振ったように見える。
+ */
 .logo-mark {
-    width: 2.5rem;
+    width: 3rem;
     height: auto;
+    transform-origin: 58% 74%;
+    filter: drop-shadow(0 1px 1.5px rgba(74, 59, 50, 0.24));
+    transition:
+        transform 0.38s cubic-bezier(0.22, 0.75, 0.3, 1),
+        filter 0.38s ease;
+    animation: logo-land 0.92s cubic-bezier(0.22, 0.75, 0.3, 1) both;
+}
+
+/*
+ * 読み込みのたびに一度だけ。上から降りてきて、一度だけ羽を打って着地する。
+ * 鶴の羽は絵の右半分にあるので、軸を傾けて縮める動きが羽ばたきに見える。
+ * 初回訪問では起動演出の覆いに隠れて見えないが、そのときは表紙の鶴が
+ * 大きく羽ばたくので、同じ役はそちらが果たす。
+ */
+@keyframes logo-land {
+    0% {
+        opacity: 0;
+        transform: translateY(-0.85rem) rotate(-11deg) scale(0.8);
+    }
+
+    40% {
+        opacity: 1;
+        transform: translateY(0.1rem) rotate(4deg) scale(1.09);
+    }
+
+    62% {
+        /* 打ち上げ。ここが羽ばたきの山 */
+        transform: translateY(-0.34rem) rotate(-3.5deg) scale(0.968);
+    }
+
+    82% {
+        transform: translateY(0.05rem) rotate(1.2deg) scale(1.02);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+    }
+}
+
+/* 触れると羽を少し起こして浮く。影は金に寄せて、箔が光を拾った風にする */
+.logo-link:hover .logo-mark,
+.logo-link:focus-visible .logo-mark {
+    transform: translateY(-0.3rem) rotate(-7deg) scale(1.1);
+    filter: drop-shadow(0 0.3rem 0.45rem rgba(191, 140, 39, 0.48));
 }
 
 .logo-name {
@@ -248,7 +298,7 @@ h3 {
     }
 
     .logo-mark {
-        width: 2.125rem;
+        width: 2.5rem;
     }
 }
 
@@ -259,5 +309,18 @@ h3 {
 
     .site-main {
         padding-top: 1.6rem;
+    }
+}
+
+/* 動きを減らす設定のときは、マークは着地も浮き上がりもさせない */
+@media (prefers-reduced-motion: reduce) {
+    .logo-mark {
+        animation: none;
+        transition: none;
+    }
+
+    .logo-link:hover .logo-mark,
+    .logo-link:focus-visible .logo-mark {
+        transform: none;
     }
 }

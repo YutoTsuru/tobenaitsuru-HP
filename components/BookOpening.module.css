@@ -1,6 +1,7 @@
 /* ===== 起動演出：本棚から一冊を抜き出し、表紙を見せてから開く ===== */
 /*
- * 合計 1.42 秒。動かすのは transform と opacity だけにしてある。
+ * 合計 1.92 秒。動かすのはほぼ transform と opacity で、レイアウトは触らない。
+ * 例外は表紙の鶴の filter 一つだけ（箔が光を拾う一瞬）。
  * 画像は鶴のマーク一枚だけで、棚も本も背表紙もグラデーションで描く。
  */
 
@@ -17,7 +18,7 @@
     background-image:
         radial-gradient(130% 100% at 50% 44%, rgba(255, 244, 228, 0.9), rgba(255, 255, 255, 0) 62%),
         radial-gradient(120% 90% at 50% 50%, rgba(255, 165, 2, 0.08), rgba(255, 255, 255, 0) 72%);
-    animation: book-opening-out 0.34s ease 1.08s forwards;
+    animation: book-opening-out 0.46s ease 1.46s forwards;
 }
 
 @keyframes book-opening-out {
@@ -49,7 +50,7 @@
     height: clamp(190px, 33vh, 258px);
     transform: translate(-50%, -50%);
     transform-style: preserve-3d;
-    animation: book-opening-shelf 0.42s ease 0.34s forwards;
+    animation: book-opening-shelf 0.57s ease 0.46s forwards;
 }
 
 @keyframes book-opening-shelf {
@@ -98,19 +99,21 @@
     position: relative;
     width: clamp(210px, 31vw, 300px);
     aspect-ratio: 0.7;
+    /* 束の厚み。判型のおよそ一割三分で、厚めの上製本くらいに見える */
+    --book-thickness: clamp(22px, 3.4vw, 38px);
     transform-style: preserve-3d;
     /* 棚の中で、ほぼ横から見えている状態から始まる */
-    animation: book-opening-pull 1.05s cubic-bezier(0.33, 0.1, 0.2, 1) both;
+    animation: book-opening-pull 1.42s cubic-bezier(0.33, 0.1, 0.2, 1) both;
 }
 
+/*
+ * ここで opacity を動かしてはいけない。アニメーション中の opacity は本を
+ * 一枚の合成面にまとめてしまい、preserve-3d が効かなくなって側面が消える。
+ * 0% の時点で本は棚の隙間に収まっているので、溶明させる必要もない。
+ */
 @keyframes book-opening-pull {
     0% {
-        opacity: 0;
         transform: translateX(-6px) rotateY(74deg) scale(0.42);
-    }
-
-    10% {
-        opacity: 1;
     }
 
     34% {
@@ -119,15 +122,110 @@
     }
 
     100% {
-        /* 正面を向きながら、読める大きさまで立ち上がる */
-        transform: translateX(0) translateZ(0) rotateY(0deg) scale(1);
+        /*
+         * 真正面では側面が一枚も見えず、厚みのある箱が板に戻ってしまう。
+         * 手に持って眺めるくらいの角度を残して止める。
+         */
+        transform: translateX(0) translateZ(0) rotateY(-9deg) scale(1);
     }
 }
 
-/* 開いたときに覗く中身（紙の束） */
+/* 裏表紙。厚みのぶんだけ奥に置く */
+.boardBack {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px 8px 8px 3px;
+    transform: translateZ(calc(-1 * var(--book-thickness)));
+    background: linear-gradient(100deg, #081a31 0%, #0d2340 12%, #16304d 100%);
+}
+
+/* 背と小口。幅を厚みにして、縦の辺を軸に起こす */
+.edgeSpine,
+.edgeFore {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: var(--book-thickness);
+}
+
+/*
+ * 裏を向いた面は消す。四面とも貼っておけば、本がどちら向きに回っても
+ * 見えるべき面だけが出て、残りは勝手に引っ込む。
+ */
+.edgeSpine,
+.edgeFore,
+.edgeHead,
+.edgeTail {
+    backface-visibility: hidden;
+}
+
+/*
+ * 四面とも「奥へ下げてから辺を軸に起こす」。先に起こすだけだと、面は正しい
+ * 位置に来るが法線が本の内側を向き、裏面として消えてしまう。
+ */
+/* 背。何も刷らない、布を巻いただけの背。丸みを縦の光で出す */
+.edgeSpine {
+    left: 0;
+    transform-origin: left center;
+    transform: translateZ(calc(-1 * var(--book-thickness))) rotateY(-90deg);
+    border-radius: 2px 0 0 2px;
+    background:
+        linear-gradient(90deg,
+            rgba(0, 0, 0, 0.42) 0%,
+            rgba(255, 255, 255, 0.14) 44%,
+            rgba(0, 0, 0, 0.46) 100%),
+        linear-gradient(180deg, #0d2340 0%, #1b3a5c 46%, #0d2340 100%);
+}
+
+/* 小口。紙の端が重なって細い縞に見える */
+.edgeFore {
+    right: 0;
+    transform-origin: right center;
+    transform: translateZ(calc(-1 * var(--book-thickness))) rotateY(90deg);
+    border-radius: 0 2px 2px 0;
+    background:
+        repeating-linear-gradient(90deg,
+            rgba(74, 59, 50, 0.16) 0 1px,
+            rgba(74, 59, 50, 0) 1px 3px),
+        linear-gradient(90deg, #d7c8ad 0%, #f4ead8 34%, #e6d9c0 100%);
+}
+
+/*
+ * 天と地。視点は本の中心よりわずかに上にあるので、ふだん見えるのは天のほう。
+ * 地は本が傾いたときの保険で、見えない間は裏面として消える。
+ */
+.edgeHead,
+.edgeTail {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: var(--book-thickness);
+    background:
+        repeating-linear-gradient(180deg,
+            rgba(74, 59, 50, 0.13) 0 1px,
+            rgba(74, 59, 50, 0) 1px 3px),
+        linear-gradient(180deg, #e6d9c0 0%, #f4ead8 40%, #cfbfa2 100%);
+}
+
+.edgeHead {
+    top: 0;
+    transform-origin: center top;
+    transform: translateZ(calc(-1 * var(--book-thickness))) rotateX(90deg);
+    border-radius: 2px 2px 0 0;
+}
+
+.edgeTail {
+    bottom: 0;
+    transform-origin: center bottom;
+    transform: translateZ(calc(-1 * var(--book-thickness))) rotateX(-90deg);
+    border-radius: 0 0 2px 2px;
+}
+
+/* 開いたときに覗く中身（紙の束の一枚目）。表紙と重ならないよう半紙ぶん奥へ */
 .leaves {
     position: absolute;
     inset: 0;
+    transform: translateZ(-1px);
     border-radius: 3px 7px 7px 3px;
     background: linear-gradient(100deg, #e9dcc6 0%, #fdf8ee 14%, #f7eddc 100%);
     box-shadow:
@@ -152,7 +250,7 @@
         inset 0 0 0 1px rgba(252, 191, 52, 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.1),
         0 22px 36px rgba(13, 35, 64, 0.38);
-    animation: book-opening-cover 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.94s both;
+    animation: book-opening-cover 0.57s cubic-bezier(0.4, 0, 0.2, 1) 1.27s both;
 }
 
 @keyframes book-opening-cover {
@@ -193,8 +291,39 @@
 /* マークは背景を抜いてあるので、表紙の布に直に箔押ししたように置く */
 .crane {
     display: block;
-    width: clamp(58px, 9.6vw, 82px);
+    width: clamp(64px, 10.6vw, 92px);
     line-height: 0;
+    /* 軸は脚元。ここを押さえると、羽だけが動いたように見える */
+    transform-origin: 58% 78%;
+    /*
+     * 本が正面を向ききる少し前から、表紙が開き始める 1.27 秒までに収める。
+     * 一度だけ羽を打ち、同時に箔が光を拾う。
+     */
+    animation: book-opening-crane 0.52s cubic-bezier(0.3, 0.78, 0.32, 1) 0.72s both;
+}
+
+@keyframes book-opening-crane {
+    0% {
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 0 0 rgba(252, 191, 52, 0));
+    }
+
+    38% {
+        /* 羽を広げて持ち上がる。紺の布の上なので、金の光は強めに出してよい */
+        transform: translateY(-7%) scale(1.13) rotate(-6deg);
+        filter: drop-shadow(0 0 0.7rem rgba(252, 191, 52, 0.6));
+    }
+
+    72% {
+        /* 打ち下ろし */
+        transform: translateY(2%) scale(0.975) rotate(2.5deg);
+        filter: drop-shadow(0 0 0.3rem rgba(252, 191, 52, 0.26));
+    }
+
+    100% {
+        transform: scale(1) rotate(0deg);
+        filter: drop-shadow(0 0 0 rgba(252, 191, 52, 0));
+    }
 }
 
 .craneImage {
