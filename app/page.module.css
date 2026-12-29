@@ -14,7 +14,7 @@
     position: relative;
     z-index: 10;
     width: 100%;
-    max-width: 1200px;
+    max-width: 75rem;
     padding: 0 2rem;
     display: flex;
     flex-direction: column;
@@ -46,7 +46,7 @@
 
 /* 書名の下の細い罫。中央から端へ向かって消える */
 .titleRule {
-    width: min(320px, 56vw);
+    width: min(20rem, 56vw);
     height: 1px;
     background: linear-gradient(90deg,
             rgba(191, 140, 39, 0),
@@ -77,7 +77,7 @@
 
 /* ===== 目次 ===== */
 .contents {
-    width: min(660px, 100%);
+    width: min(42rem, 100%);
     animation: title-page-in 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.26s both;
 }
 
@@ -191,7 +191,7 @@
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 32px;
+    width: 2rem;
     height: 1px;
     background: var(--c-gold);
 }

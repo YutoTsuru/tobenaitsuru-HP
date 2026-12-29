@@ -10,12 +10,16 @@
  * 紙に透けて見える程度に抑える。濃いと本文の邪魔になる。
  * ただし鉄色は暖色の紙の上でほとんど沈むので、茶や金だった頃より少し濃くしないと
  * 歯車の形が見えない。
+ *
+ * 大きさは画面幅に連れて変える。固定の px だと、狭い画面では歯車 1 つが
+ * 画面幅を超えて地が騒がしくなり、広い画面では逆に小さな点になってしまう。
  */
 .topRight {
     position: absolute;
-    top: -90px;
-    right: -90px;
+    top: -5vw;
+    right: -5vw;
     opacity: 0.18;
+    --gear-size: clamp(9rem, 24vw, 29rem);
 }
 
 .rightMiddle {
@@ -23,13 +27,15 @@
     top: 26vh;
     right: 3vw;
     opacity: 0.2;
+    --gear-size: clamp(6rem, 10vw, 12rem);
 }
 
 .bottomLeft {
     position: absolute;
-    bottom: -70px;
-    left: -70px;
+    bottom: -4vw;
+    left: -4vw;
     opacity: 0.15;
+    --gear-size: clamp(7rem, 18vw, 22rem);
 }
 
 /* 画面が狭いときは、右側の小さい一つを引っ込めて本文の幅を確保する */
