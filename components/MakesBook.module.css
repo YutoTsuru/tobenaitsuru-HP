@@ -8,7 +8,7 @@
 /* ===== 机の上に置かれた本（開いた状態） ===== */
 .book {
     position: relative;
-    width: min(860px, 100%);
+    width: min(53.75rem, 100%);
     margin: 0 auto;
     aspect-ratio: 1.42;
     /* 表紙は紙の束からわずかにはみ出す程度 */
@@ -530,7 +530,7 @@
 }
 
 .empty {
-    max-width: 420px;
+    max-width: 26.25rem;
     margin: 0 auto;
     text-align: center;
     color: var(--c-text-secondary);

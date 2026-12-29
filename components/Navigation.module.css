@@ -64,11 +64,11 @@
  */
 .ribbon {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + 0.375rem);
     left: 50%;
-    width: 7px;
-    height: 26px;
-    margin-left: -3.5px;
+    width: 0.44rem;
+    height: 1.625rem;
+    margin-left: -0.22rem;
     background: linear-gradient(180deg, #d4493a 0%, #c5382c 62%, #9e2a21 100%);
     box-shadow: 0 1px 3px rgba(74, 59, 50, 0.3);
     /* 下端を燕尾に切る */
@@ -181,7 +181,7 @@
         position: absolute;
         top: calc(100% + 0.8rem);
         right: 0;
-        width: min(88vw, 300px);
+        width: min(88vw, 18.75rem);
         padding: 1.1rem 1.15rem 1.2rem;
         border: 1px solid var(--c-rule);
         border-radius: 2px;
@@ -272,6 +272,6 @@
     }
 
     .quickPanel {
-        width: min(92vw, 270px);
+        width: min(92vw, 16.875rem);
     }
 }

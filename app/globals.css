@@ -46,15 +46,26 @@
     --font-main: "Helvetica Neue", Arial, "Hiragino Sans", "Yu Gothic UI", sans-serif;
     --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
 
-    /* 判型 */
-    --container-width: 1000px;
-    --header-height: 72px;
+    /* 判型。rem で持たせて、ルートの基準寸法に連れて広がるようにする */
+    --container-width: 64rem;
+    --header-height: 4.5rem;
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+}
+
+/*
+ * 全体の基準寸法。文字も余白もほとんど rem で組んであるので、
+ * ここを画面幅に連れて動かすと、紙面全体がまとめて伸び縮みする。
+ * 1rem を起点に書いているのは、ブラウザの既定文字サイズの設定を殺さないため。
+ *   画面 390px →  14px   / 768px → 15.6px
+ *   画面 1280px → 17.6px / 1920px 以上 → 20px
+ */
+html {
+    font-size: clamp(0.875rem, 0.78rem + 0.4vw, 1.25rem);
 }
 
 body {
@@ -209,7 +220,7 @@ h3 {
 
 /* マークは背景を抜いてあるので、紙の上に直に刷ったように置く */
 .logo-mark {
-    width: 40px;
+    width: 2.5rem;
     height: auto;
 }
 
@@ -220,7 +231,7 @@ h3 {
 }
 
 .site-main {
-    min-height: calc(100vh - var(--header-height) - 100px);
+    min-height: calc(100vh - var(--header-height) - 6.25rem);
     padding-top: 2.4rem;
 }
 
@@ -237,13 +248,13 @@ h3 {
     }
 
     .logo-mark {
-        width: 34px;
+        width: 2.125rem;
     }
 }
 
 @media (max-width: 560px) {
     .container {
-        padding: 0 14px;
+        padding: 0 0.875rem;
     }
 
     .site-main {
