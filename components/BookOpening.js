@@ -8,9 +8,9 @@ import styles from './BookOpening.module.css';
 /*
  * 演出の長さは CSS だけが持っている。ここの定数は animationend を取りこぼしたとき
  * （タブが裏に回っていた、アニメーションを切っている等）の保険にしか使わない。
- * CSS 側の合計 1.42 秒に対して少し余裕を持たせてある。
+ * CSS 側の合計 1.92 秒に対して少し余裕を持たせてある。
  */
-const FALLBACK_MS = 1700;
+const FALLBACK_MS = 2300;
 const SKIP_FALLBACK_MS = 500;
 // 同じセッションで二度目以降は、短い溶暗だけにする
 const REVISIT_FALLBACK_MS = 600;
@@ -138,6 +138,16 @@ export default function BookOpening() {
                 </div>
 
                 <div className={styles.book}>
+                    {/*
+                     * 厚みは本物の箱として組む。裏表紙を奥へ下げ、背・小口・地の
+                     * 三面を立てる。平面を重ねただけだと、棚から斜めに抜ける間も
+                     * 正面を向いたあとも、板きれにしか見えない。
+                     */}
+                    <span className={styles.boardBack} />
+                    <span className={styles.edgeSpine} />
+                    <span className={styles.edgeFore} />
+                    <span className={styles.edgeHead} />
+                    <span className={styles.edgeTail} />
                     {/* 開いたときに覗く中身。表紙より奥に置く */}
                     <span className={styles.leaves} />
                     <span className={styles.cover}>
@@ -147,8 +157,8 @@ export default function BookOpening() {
                                 <Image
                                     src="/assets/logo.png"
                                     alt=""
-                                    width={72}
-                                    height={72}
+                                    width={112}
+                                    height={112}
                                     priority
                                     className={styles.craneImage}
                                 />

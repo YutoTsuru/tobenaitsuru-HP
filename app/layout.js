@@ -16,9 +16,15 @@ export const metadata = {
  * 同じセッションで二度目以降かどうかを、描画が始まる前に <html> へ印として付ける。
  * これを React の状態でやると、サーバー側では判断できないぶん一瞬だけ
  * 本が組み上がる様子が見えてしまう。印さえ先にあれば CSS だけで切り替わる。
+ *
+ * ただし扉（トップ）だけは別扱いで、読み込み直すたびに本棚から出すところを見せる。
+ * 中のページへは next/link で移るので覆い自体が組み直されず、ここを通るのは
+ * 読み込み直したときと、外から直に入ってきたときだけになる。
  */
 const BOOK_OPENED_FLAG = `try{
-  if (sessionStorage.getItem('tnt-book-opened')) document.documentElement.dataset.bookOpened = '1';
+  if (location.pathname !== '/' && sessionStorage.getItem('tnt-book-opened')) {
+    document.documentElement.dataset.bookOpened = '1';
+  }
   sessionStorage.setItem('tnt-book-opened', '1');
 } catch (e) {}`;
 
@@ -44,8 +50,8 @@ export default function RootLayout({ children }) {
                 <Image
                   src="/assets/logo.png"
                   alt="Tobenaitsuru Logo"
-                  width={44}
-                  height={44}
+                  width={72}
+                  height={72}
                   className="logo-mark"
                 />
                 <span className="logo-name">Tobenaitsuru</span>
